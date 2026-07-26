@@ -1,0 +1,23 @@
+---
+- hosts: "{{ ambiente }}"
+  gather_facts: no
+  vars:
+    ansible_connection: winrm
+    ansible_winrm_server_cert_validation: ignore
+
+  tasks:
+
+  - name: Update do lote {{ lote }} em bpo imagens
+    include_role:
+      name: bpo.imagens
+    when: process == "bpo.imagens"
+  
+  - name: Update do lote {{ lote }} em fature imagens
+    include_role:
+      name: fature.imagens
+    when: process == "fature.imagens"
+  
+  - name: Update do lote {{ lote }} em fature processamento
+    include_role:
+      name: fature.processamento
+    when: process == "fature.processamento"

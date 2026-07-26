@@ -1,0 +1,23 @@
+- win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query "select ID_LOTE, st_estagio, ID_MAQUINA, ID_THREAD from DATIVA..CONTROLE_FILA_QUEUE`
+    where ID_LOTE in ({{lote}})"
+  register: query_consulta_lote
+
+- debug:
+    msg: "{{ query_consulta_lote.stdout_lines }}"
+
+- name: Update do lote {{ lote }}
+  win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query "update CONTROLE_FILA_QUEUE SET st_estagio='A', ID_MAQUINA=null, ID_THREAD=null`
+    where ID_LOTE in ({{lote}})"
+
+- win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query "select ID_LOTE, st_estagio, ID_MAQUINA, ID_THREAD from DATIVA..CONTROLE_FILA_QUEUE`
+    where ID_LOTE in ({{lote}})"
+  register: query_consulta_lote
+
+- debug:
+    msg: "{{ query_consulta_lote.stdout_lines }}"

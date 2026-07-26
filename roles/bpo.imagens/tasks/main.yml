@@ -1,0 +1,25 @@
+- win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query " Select p.Id_Lote, HNJ.FLENVIADO, HNJ.TENTATIVASENVIO, HNJ.DTENVIO from`
+    Processo P (nolock) inner join Historico_NotificacaoJson HNJ (nolock) on`
+    P.Id_Processo = HNJ.ID_PROCESSO where p.Id_Lote in ({{lote}})"
+  register: query_consulta_lote
+
+- debug:
+    msg: "{{ query_consulta_lote.stdout_lines }}"
+
+- win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query " UPDATE HNJ SET HNJ.FLENVIADO = 0, HNJ.TENTATIVASENVIO = 0, HNJ.DTENVIO`
+    = NULL from Processo P (nolock) inner join Historico_NotificacaoJson HNJ (nolock)`
+    on P.Id_Processo = HNJ.ID_PROCESSO where p.Id_Lote in ({{lote}})"
+
+- win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query " Select p.Id_Lote, HNJ.FLENVIADO, HNJ.TENTATIVASENVIO, HNJ.DTENVIO from`
+    Processo P (nolock) inner join Historico_NotificacaoJson HNJ (nolock) on`
+    P.Id_Processo = HNJ.ID_PROCESSO where p.Id_Lote in ({{lote}})"
+  register: query_consulta_lote
+
+- debug:
+    msg: "{{ query_consulta_lote.stdout_lines }}"

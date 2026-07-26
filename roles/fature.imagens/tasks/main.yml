@@ -1,0 +1,25 @@
+- win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query "SELECT FLENVIADO, TENTATIVASENVIO FROM tb_ctrl_img_historico_notificacaojson`
+    WHERE ID_CTRL_IMG_EMPACOTAMENTO_IMAGEM in (select ID_CTRL_IMG_EMPACOTAMENTO_IMAGEM from`
+    TB_CTRL_IMG_EMPACOTAMENTO_IMAGEM with(nolock) where ID_LOTE in  ({{lote}}))"
+  register: query_consulta_lote
+
+- debug:
+    msg: "{{ query_consulta_lote.stdout_lines }}"
+
+- win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query "UPDATE tb_ctrl_img_historico_notificacaojson SET FLENVIADO = 0, TENTATIVASENVIO = 0,`
+    DTENVIO = null WHERE ID_CTRL_IMG_EMPACOTAMENTO_IMAGEM in (select ID_CTRL_IMG_EMPACOTAMENTO_IMAGEM`
+    from TB_CTRL_IMG_EMPACOTAMENTO_IMAGEM with(nolock) where ID_LOTE in ({{lote}}))"
+
+- win_shell: |
+    Invoke-Sqlcmd -Username "{{user}}" -Password "{{pass}}" -Database "{{sql_db_name}}"`
+    -Query "SELECT FLENVIADO, TENTATIVASENVIO FROM tb_ctrl_img_historico_notificacaojson`
+    WHERE ID_CTRL_IMG_EMPACOTAMENTO_IMAGEM in (select ID_CTRL_IMG_EMPACOTAMENTO_IMAGEM from`
+    TB_CTRL_IMG_EMPACOTAMENTO_IMAGEM with(nolock) where ID_LOTE in  ({{lote}}))"
+  register: query_consulta_lote
+
+- debug:
+    msg: "{{ query_consulta_lote.stdout_lines }}"
